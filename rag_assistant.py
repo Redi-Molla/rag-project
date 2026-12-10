@@ -4,7 +4,9 @@ import sys
 import unittest
 
 REQUIRED_COLUMNS = ["topic", "text"]
-STOP_WORDS = {"a", "an", "the", "is", "are", "was", "were", "what", "which""who","does", "did", "do", "and", "or", "of", "to", "in", "at", "for", "on", "her", "his", "she", "he", "i", "my", "me", "with", "how", "use", "uses"}
+STOP_WORDS = {"a", "an", "the", "is", "are", "was", "were", "what", "which", "who",
+              "does", "did", "do", "and", "or", "of", "to", "in", "at", "for", "on",
+              "her", "his", "she", "he", "i", "my", "me", "with", "how", "use", "uses"}
 
 
 def read_knowledge_base(filename):
@@ -132,14 +134,14 @@ def load_model():
 
 
 def generate_answer(generator, question, context):
-    prompt = (
-        "Context:\n" + context + "\n\n"
-        "Question: " + question + "\n\n"
-        "Answer in under 100 characters using ONLY the context provided. "
-        "Pay strict attention to time indicators to keep the timeline accurate.\nAnswer:"
-    )
-    outputs = generator(prompt, max_new_tokens=100, do_sample=False)
-    return outputs[0]["generated_text"].split("Answer:")[-1].strip()
+    messages = [
+        {"role": "system", "content": "Answer in one short sentence using ONLY the context. "
+                                      "Do not add anything that is not in the context. "
+                                      "If the answer is not in the context, say you don't know."},
+        {"role": "user", "content": "Context: " + context + "\n\nQuestion: " + question},
+    ]
+    outputs = generator(messages, max_new_tokens=60, do_sample=False)
+    return outputs[0]["generated_text"][-1]["content"].strip()
 
 
 def save_log(filename, log):
@@ -288,4 +290,4 @@ class TestRagAssistant(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    main()
+    main() 
